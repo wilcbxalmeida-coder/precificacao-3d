@@ -2,6 +2,7 @@
 
 const CHAVE_HISTORICO = 'precificacao3d.historico.v1';
 const CHAVE_PADROES = 'precificacao3d.padroes.v1';
+const CHAVE_PRODUTOS = 'precificacao3d.produtos.v1';
 const VALOR_HORA_PISO = 15;
 
 const $ = (id) => document.getElementById(id);
@@ -439,9 +440,203 @@ Object.values(campos).forEach((campo) => {
   campo.addEventListener('input', atualizarResultado);
 });
 
+/* ---------- Produtos cadastrados (catálogo com foto e preço final) ---------- */
+
+let produtos = carregarProdutos();
+let produtoEditandoId = null;
+let produtoFotoAtual = '';
+
+function carregarProdutos() {
+  try {
+    const dados = JSON.parse(localStorage.getItem(CHAVE_PRODUTOS) || '[]');
+    return Array.isArray(dados)
+      ? dados.filter((p) => p && typeof p === 'object' && typeof p.nome === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function salvarProdutos() {
+  localStorage.setItem(CHAVE_PRODUTOS, JSON.stringify(produtos));
+}
+
+function mensagemProduto(texto, erro = false) {
+  const el = $('produto-mensagem');
+  el.textContent = texto;
+  el.classList.toggle('erro', erro);
+}
+
+function mostrarPreviewFoto(foto) {
+  produtoFotoAtual = foto || '';
+  $('produto-preview').hidden = !produtoFotoAtual;
+  if (produtoFotoAtual) $('produto-preview-img').src = produtoFotoAtual;
+}
+
+function limparFormProduto() {
+  produtoEditandoId = null;
+  $('produto-nome').value = '';
+  $('produto-preco').value = '';
+  $('produto-foto').value = '';
+  mostrarPreviewFoto('');
+  mensagemProduto('');
+}
+
+function renderizarProdutos() {
+  const busca = $('busca-produto').value.trim().toLocaleLowerCase('pt-BR');
+  const filtrados = produtos.filter((p) =>
+    !busca || p.nome.toLocaleLowerCase('pt-BR').includes(busca));
+
+  $('total-produtos').textContent = `${produtos.length} ${produtos.length === 1 ? 'produto' : 'produtos'}`;
+  $('produtos-vazio').hidden = filtrados.length > 0;
+  $('produtos-vazio').textContent = produtos.length
+    ? 'Nenhum produto encontrado nessa busca.'
+    : 'Nenhum produto cadastrado ainda.';
+
+  $('lista-produtos').innerHTML = filtrados.map((p) => {
+    const data = p.criadoEm
+      ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' }).format(new Date(p.criadoEm))
+      : '';
+    const foto = p.foto
+      ? `<img class="produto-foto" src="${p.foto}" alt="Foto de ${escaparHtml(p.nome)}">`
+      : '<div class="produto-foto sem-foto">Sem foto</div>';
+    return `
+      <article class="produto">
+        ${foto}
+        <div class="produto-info">
+          <h3>${escaparHtml(p.nome)}</h3>
+          <span class="preco">${dinheiro(Number(p.preco) || 0)}</span>
+          ${data ? `<p>Cadastrado em ${data}</p>` : ''}
+          <div class="acoes">
+            <button class="botao pequeno" type="button" data-produto-acao="editar" data-id="${p.id}">Editar</button>
+            <button class="botao pequeno perigo" type="button" data-produto-acao="excluir" data-id="${p.id}">Excluir</button>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+}
+
+function reduzirFoto(arquivo) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const max = 600;
+      const escala = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * escala);
+      canvas.height = Math.round(img.height * escala);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('foto inválida')); };
+    img.src = url;
+  });
+}
+
+$('produto-foto').addEventListener('change', async (evento) => {
+  const arquivo = evento.target.files[0];
+  if (!arquivo) return;
+  try {
+    mostrarPreviewFoto(await reduzirFoto(arquivo));
+    mensagemProduto('Foto pronta. Agora é só salvar o produto.');
+  } catch {
+    mensagemProduto('Não consegui ler essa foto. Tente outra imagem.', true);
+  }
+});
+
+$('form-produto').addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  const nome = $('produto-nome').value.trim();
+  const preco = numero($('produto-preco').value);
+  if (!nome) {
+    mensagemProduto('Dê um nome ao produto antes de salvar.', true);
+    $('produto-nome').focus();
+    return;
+  }
+  if (!preco) {
+    mensagemProduto('Informe o preço final do produto.', true);
+    $('produto-preco').focus();
+    return;
+  }
+
+  try {
+    if (produtoEditandoId) {
+      const indice = produtos.findIndex((p) => p.id === produtoEditandoId);
+      if (indice >= 0) {
+        produtos[indice] = {
+          ...produtos[indice], nome, preco, foto: produtoFotoAtual,
+          atualizadoEm: new Date().toISOString()
+        };
+      }
+      mensagemProduto('Produto atualizado.');
+    } else {
+      produtos.unshift({
+        id: gerarId(), nome, preco, foto: produtoFotoAtual,
+        criadoEm: new Date().toISOString()
+      });
+      mensagemProduto('Produto cadastrado.');
+    }
+    salvarProdutos();
+  } catch {
+    mensagemProduto('Sem espaço no navegador para salvar (a foto pode estar grande). Exclua produtos antigos e tente de novo.', true);
+    return;
+  }
+  produtoEditandoId = null;
+  renderizarProdutos();
+  $('produto-nome').value = '';
+  $('produto-preco').value = '';
+  $('produto-foto').value = '';
+  mostrarPreviewFoto('');
+});
+
+$('produto-limpar').addEventListener('click', limparFormProduto);
+$('busca-produto').addEventListener('input', renderizarProdutos);
+
+$('lista-produtos').addEventListener('click', (evento) => {
+  const botao = evento.target.closest('button[data-produto-acao]');
+  if (!botao) return;
+  const produto = produtos.find((p) => p.id === botao.dataset.id);
+  if (!produto) return;
+
+  if (botao.dataset.produtoAcao === 'editar') {
+    produtoEditandoId = produto.id;
+    $('produto-nome').value = produto.nome;
+    $('produto-preco').value = produto.preco;
+    $('produto-foto').value = '';
+    mostrarPreviewFoto(produto.foto || '');
+    mensagemProduto('Produto aberto. Altere o que precisar e salve.');
+    $('titulo-produtos').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  if (botao.dataset.produtoAcao === 'excluir') {
+    if (!confirm(`Excluir “${produto.nome}” dos produtos cadastrados?`)) return;
+    produtos = produtos.filter((p) => p.id !== produto.id);
+    if (produtoEditandoId === produto.id) limparFormProduto();
+    salvarProdutos();
+    renderizarProdutos();
+    mensagemProduto('Produto excluído.');
+  }
+});
+
+$('cadastrar-produto').addEventListener('click', () => {
+  const { dados, resultado } = atualizarResultado();
+  produtoEditandoId = null;
+  $('produto-nome').value = dados.projeto || '';
+  $('produto-preco').value = resultado.precoPeca
+    ? resultado.precoPeca.toFixed(2).replace('.', ',')
+    : '';
+  $('produto-foto').value = '';
+  mostrarPreviewFoto('');
+  mensagemProduto('Nome e preço final preenchidos do orçamento. Escolha a foto e salve.');
+  $('titulo-produtos').scrollIntoView({ behavior: 'smooth' });
+});
+
 aplicarPadroes();
 atualizarResultado();
 renderizarHistorico();
+renderizarProdutos();
 
 // Exportado apenas para teste automatizado em Node; não afeta o navegador.
 if (typeof module !== 'undefined' && module.exports) {

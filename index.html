@@ -128,6 +128,50 @@
           <small>Calculado com R$ 15,00/hora</small>
         </div>
       </div>
+      <div class="acoes">
+        <button id="cadastrar-produto" class="botao principal" type="button">Cadastrar como produto</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="titulo-produtos">
+      <div class="card-titulo">
+        <h2 id="titulo-produtos">Produtos cadastrados</h2>
+        <span id="total-produtos" class="selo">0 produtos</span>
+      </div>
+      <p class="ajuda">Seu catálogo com o preço final de cada produto. A foto e os produtos ficam salvos neste navegador.</p>
+
+      <form id="form-produto" novalidate>
+        <div class="grade">
+          <label class="campo largo">
+            <span>Nome do produto *</span>
+            <input id="produto-nome" type="text" placeholder="Ex.: Mini Jesus cell phone pet" autocomplete="off">
+          </label>
+          <label class="campo">
+            <span>Preço final (R$) *</span>
+            <input id="produto-preco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="14,73">
+          </label>
+          <label class="campo">
+            <span>Foto do produto</span>
+            <input id="produto-foto" type="file" accept="image/*">
+          </label>
+        </div>
+        <div id="produto-preview" class="produto-preview" hidden>
+          <img id="produto-preview-img" alt="Prévia da foto do produto">
+        </div>
+        <div class="acoes">
+          <button class="botao principal" type="submit">Salvar produto</button>
+          <button id="produto-limpar" class="botao" type="button">Limpar</button>
+        </div>
+        <p id="produto-mensagem" class="mensagem" role="status" aria-live="polite"></p>
+      </form>
+
+      <label class="campo busca">
+        <span>Buscar produto</span>
+        <input id="busca-produto" type="search" placeholder="Digite para buscar…" autocomplete="off">
+      </label>
+
+      <div id="lista-produtos" class="produtos"></div>
+      <p id="produtos-vazio" class="vazio">Nenhum produto cadastrado ainda.</p>
     </section>
 
     <section class="card" aria-labelledby="titulo-historico">
