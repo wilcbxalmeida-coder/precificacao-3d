@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#7c3aed">
   <title>Precificação 3D</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="topo">
@@ -15,7 +15,13 @@
     </div>
   </header>
 
+  <nav class="menu" aria-label="Menu do app">
+    <button id="menu-cotacao" class="menu-botao ativo" type="button">🧮 Cotação</button>
+    <button id="menu-produtos" class="menu-botao" type="button">📸 Produtos</button>
+  </nav>
+
   <main>
+   <div id="pagina-cotacao">
     <section class="card" aria-labelledby="titulo-calculo">
       <div class="card-titulo">
         <h2 id="titulo-calculo">Novo orçamento</h2>
@@ -133,6 +139,33 @@
       </div>
     </section>
 
+    <section class="card" aria-labelledby="titulo-historico">
+      <div class="card-titulo">
+        <h2 id="titulo-historico">Histórico salvo</h2>
+        <span id="total-historico" class="selo">0 orçamentos</span>
+      </div>
+
+      <label class="campo busca">
+        <span>Buscar por projeto ou cliente</span>
+        <input id="busca" type="search" placeholder="Digite para buscar…" autocomplete="off">
+      </label>
+
+      <div class="acoes">
+        <button id="exportar-json" class="botao" type="button">Exportar JSON</button>
+        <button id="exportar-csv" class="botao" type="button">Exportar CSV</button>
+        <label class="botao arquivo">
+          Importar JSON
+          <input id="importar-json" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <p class="ajuda">O histórico fica salvo neste navegador. Exporte o JSON para fazer backup ou levar para outro aparelho.</p>
+
+      <div id="lista-historico" class="lista"></div>
+      <p id="historico-vazio" class="vazio">Nenhum orçamento salvo ainda.</p>
+    </section>
+   </div>
+
+   <div id="pagina-produtos" hidden>
     <section class="card" aria-labelledby="titulo-produtos">
       <div class="card-titulo">
         <h2 id="titulo-produtos">Produtos cadastrados</h2>
@@ -174,33 +207,10 @@
       <p id="produtos-vazio" class="vazio">Nenhum produto cadastrado ainda.</p>
     </section>
 
-    <section class="card" aria-labelledby="titulo-historico">
-      <div class="card-titulo">
-        <h2 id="titulo-historico">Histórico salvo</h2>
-        <span id="total-historico" class="selo">0 orçamentos</span>
-      </div>
-
-      <label class="campo busca">
-        <span>Buscar por projeto ou cliente</span>
-        <input id="busca" type="search" placeholder="Digite para buscar…" autocomplete="off">
-      </label>
-
-      <div class="acoes">
-        <button id="exportar-json" class="botao" type="button">Exportar JSON</button>
-        <button id="exportar-csv" class="botao" type="button">Exportar CSV</button>
-        <label class="botao arquivo">
-          Importar JSON
-          <input id="importar-json" type="file" accept="application/json,.json" hidden>
-        </label>
-      </div>
-      <p class="ajuda">O histórico fica salvo neste navegador. Exporte o JSON para fazer backup ou levar para outro aparelho.</p>
-
-      <div id="lista-historico" class="lista"></div>
-      <p id="historico-vazio" class="vazio">Nenhum orçamento salvo ainda.</p>
-    </section>
+   </div>
   </main>
 
   <footer>Feito para precificar projetos de impressão 3D com rapidez.</footer>
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

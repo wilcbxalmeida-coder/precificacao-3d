@@ -630,8 +630,24 @@ $('cadastrar-produto').addEventListener('click', () => {
   $('produto-foto').value = '';
   mostrarPreviewFoto('');
   mensagemProduto('Nome e preço final preenchidos do orçamento. Escolha a foto e salve.');
-  $('titulo-produtos').scrollIntoView({ behavior: 'smooth' });
+  mostrarPagina('produtos');
 });
+
+/* ---------- Menu: Cotação | Produtos ---------- */
+
+function mostrarPagina(pagina) {
+  const produtosAtivo = pagina === 'produtos';
+  $('pagina-cotacao').hidden = produtosAtivo;
+  $('pagina-produtos').hidden = !produtosAtivo;
+  $('menu-cotacao').classList.toggle('ativo', !produtosAtivo);
+  $('menu-produtos').classList.toggle('ativo', produtosAtivo);
+  history.replaceState(null, '', produtosAtivo ? '#produtos' : '#cotacao');
+  window.scrollTo({ top: 0 });
+}
+
+$('menu-cotacao').addEventListener('click', () => mostrarPagina('cotacao'));
+$('menu-produtos').addEventListener('click', () => mostrarPagina('produtos'));
+if (location.hash === '#produtos') mostrarPagina('produtos');
 
 aplicarPadroes();
 atualizarResultado();
