@@ -1,0 +1,11 @@
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+
+# Backups exportados do histórico
+historico-precificacao-3d-*.json
+historico-precificacao-3d-*.csv

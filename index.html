@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Precificação 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <h1>🧮 Precificação 3D</h1>
+      <p>Calcule, salve e consulte seus orçamentos.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="titulo-calculo">
+      <div class="card-titulo">
+        <h2 id="titulo-calculo">Novo orçamento</h2>
+        <span id="modo-edicao" class="selo" hidden>Editando item do histórico</span>
+      </div>
+
+      <form id="form-orcamento" novalidate>
+        <div class="grade">
+          <label class="campo largo">
+            <span>Nome do projeto *</span>
+            <input id="projeto" type="text" placeholder="Ex.: Dragão branco 12 cm" autocomplete="off" required>
+          </label>
+
+          <label class="campo largo">
+            <span>Cliente (opcional)</span>
+            <input id="cliente" type="text" placeholder="Nome do cliente" autocomplete="off">
+          </label>
+
+          <label class="campo">
+            <span>Peso da peça (g) *</span>
+            <input id="peso" type="number" min="0" step="0.1" inputmode="decimal" placeholder="140,6">
+          </label>
+
+          <label class="campo">
+            <span>Purga / limpeza (g)</span>
+            <input id="purga" type="number" min="0" step="0.1" inputmode="decimal" value="0">
+            <small>Se o peso já inclui a purga, deixe 0.</small>
+          </label>
+
+          <label class="campo">
+            <span>Preço do filamento (R$/kg)</span>
+            <input id="preco-filamento" type="number" min="0" step="0.01" inputmode="decimal" value="65">
+          </label>
+
+          <label class="campo">
+            <span>Quantidade de peças</span>
+            <input id="quantidade" type="number" min="1" step="1" inputmode="numeric" value="1">
+          </label>
+
+          <fieldset class="campo tempo">
+            <legend>Tempo de impressão por peça</legend>
+            <div class="tempo-campos">
+              <label><span>Horas</span><input id="horas" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+              <label><span>Minutos</span><input id="minutos" type="number" min="0" max="59" step="1" inputmode="numeric" value="0"></label>
+            </div>
+          </fieldset>
+
+          <label class="campo">
+            <span>Valor da hora de impressão (R$)</span>
+            <input id="valor-hora" type="number" min="0" step="0.01" inputmode="decimal" value="18">
+          </label>
+
+          <label class="campo">
+            <span>Consumo da impressora (kW)</span>
+            <input id="consumo-kw" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+            <small>Ex.: 150 W = 0,15 kW. Deixe 0 para não contar.</small>
+          </label>
+
+          <label class="campo">
+            <span>Preço da energia (R$/kWh)</span>
+            <input id="preco-kwh" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+          </label>
+
+          <label class="campo">
+            <span>Outros custos por peça (R$)</span>
+            <input id="outros-custos" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+            <small>Embalagem, pintura, ímãs, parafusos etc.</small>
+          </label>
+
+          <label class="campo">
+            <span>Margem / lucro (%)</span>
+            <input id="margem" type="number" min="0" step="0.1" inputmode="decimal" value="0">
+          </label>
+        </div>
+
+        <div class="acoes">
+          <button id="salvar" class="botao principal" type="submit">Salvar no histórico</button>
+          <button id="limpar" class="botao" type="button">Novo / limpar</button>
+          <button id="salvar-padroes" class="botao" type="button">Salvar valores como padrão</button>
+        </div>
+        <p id="mensagem" class="mensagem" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card resultado" aria-labelledby="titulo-resultado">
+      <h2 id="titulo-resultado">Resultado</h2>
+      <dl class="resumo">
+        <div><dt>Filamento</dt><dd id="res-filamento">R$ 0,00</dd></div>
+        <div><dt>Tempo de impressão</dt><dd id="res-tempo">R$ 0,00</dd></div>
+        <div><dt>Energia</dt><dd id="res-energia">R$ 0,00</dd></div>
+        <div><dt>Outros custos</dt><dd id="res-outros">R$ 0,00</dd></div>
+        <div><dt>Margem / lucro</dt><dd id="res-margem">R$ 0,00</dd></div>
+        <div class="total"><dt>Custo total</dt><dd id="res-custo-total">R$ 0,00</dd></div>
+      </dl>
+
+      <div class="destaques">
+        <div class="destaque principal">
+          <span>Preço sugerido</span>
+          <strong id="res-preco">R$ 0,00</strong>
+          <small id="res-preco-peca">R$ 0,00 por peça</small>
+        </div>
+        <div class="destaque">
+          <span>Entrada de 50%</span>
+          <strong id="res-entrada">R$ 0,00</strong>
+          <small>Para começar a produção</small>
+        </div>
+        <div class="destaque piso">
+          <span>Piso para negociar</span>
+          <strong id="res-piso">R$ 0,00</strong>
+          <small>Calculado com R$ 15,00/hora</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="titulo-historico">
+      <div class="card-titulo">
+        <h2 id="titulo-historico">Histórico salvo</h2>
+        <span id="total-historico" class="selo">0 orçamentos</span>
+      </div>
+
+      <label class="campo busca">
+        <span>Buscar por projeto ou cliente</span>
+        <input id="busca" type="search" placeholder="Digite para buscar…" autocomplete="off">
+      </label>
+
+      <div class="acoes">
+        <button id="exportar-json" class="botao" type="button">Exportar JSON</button>
+        <button id="exportar-csv" class="botao" type="button">Exportar CSV</button>
+        <label class="botao arquivo">
+          Importar JSON
+          <input id="importar-json" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <p class="ajuda">O histórico fica salvo neste navegador. Exporte o JSON para fazer backup ou levar para outro aparelho.</p>
+
+      <div id="lista-historico" class="lista"></div>
+      <p id="historico-vazio" class="vazio">Nenhum orçamento salvo ainda.</p>
+    </section>
+  </main>
+
+  <footer>Feito para precificar projetos de impressão 3D com rapidez.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
